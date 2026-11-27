@@ -1,0 +1,40 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from umlplot import use_case, sequence
+base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "task3-use-case-sequence")
+use_case(os.path.join(base, "use_case_diagram.pdf"),
+    "UML Use Case Diagram: функція «Забронювати квиток»", "Система бронювання квитків",
+    actors={"c": (1.2, 4.0, "Клієнт"), "a": (12.8, 5.8, "Адміністратор"), "p": (12.8, 2.0, "Платіжна\nсистема")},
+    cases={"view": (5.0, 7.0, "Переглянути афішу", 2.7),
+           "book": (5.0, 5.2, "Забронювати квиток", 2.8),
+           "seat": (9.0, 6.6, "Обрати місця", 2.4),
+           "pay": (9.0, 4.4, "Оплатити бронювання", 2.8),
+           "login": (5.0, 3.4, "Увійти в систему", 2.6),
+           "cancel": (5.0, 1.6, "Скасувати бронювання", 2.9),
+           "ticket": (9.0, 2.6, "Отримати e-квиток", 2.6),
+           "manage": (9.0, 8.0, "Керувати подіями", 2.6)},
+    links=[("c", "view"), ("c", "book"), ("c", "cancel"), ("c", "login"), ("a", "manage"), ("p", "pay")],
+    rels=[("book", "seat", "<<include>>"), ("book", "pay", "<<include>>"), ("book", "login", "<<include>>"),
+          ("ticket", "pay", "<<extend>>")],
+    size=(14, 9), sys_box=(3.2, 0.6, 7.6, 8.2))
+sequence(os.path.join(base, "sequence_diagram.pdf"),
+    "UML Sequence Diagram: сценарій «Забронювати квиток»",
+    [("c", "Клієнт", "actor"), ("ui", ":WebClient", "object"), ("bc", ":BookingController", "object"),
+     ("bs", ":BookingService", "object"), ("repo", ":BookingRepository", "db"), ("pg", ":PaymentGateway", "object")],
+    [("c", "ui", "1: обрати подію та місця", "sync"),
+     ("ui", "bc", "2: POST /bookings {eventId, seats}", "sync"),
+     ("bc", "bs", "3: createBooking(userId, eventId, seats)", "sync"),
+     ("bs", "repo", "4: lockSeats(eventId, seats)", "sync"),
+     ("repo", "bs", "5: місця заблоковано", "return"),
+     ("bs", "repo", "6: save(booking[Очікує оплати])", "sync"),
+     ("repo", "bs", "7: bookingId", "return"),
+     ("bs", "pg", "8: createPayment(bookingId, сума)", "sync"),
+     ("pg", "bs", "9: paymentUrl", "return"),
+     ("bs", "bc", "10: BookingDTO + paymentUrl", "return"),
+     ("bc", "ui", "11: 201 Created", "return"),
+     ("c", "pg", "12: оплатити карткою", "sync"),
+     ("pg", "bs", "13: callback(payment=success)", "async"),
+     ("bs", "repo", "14: update(статус = Оплачено)", "sync"),
+     ("bs", "ui", "15: e-квиток (QR) на email", "async")],
+    width=16, frames=[("alt", "місця вільні", 3, 10, None, None)])
+print("ok")

@@ -1,0 +1,18 @@
+digraph G {
+  graph [label="UML Component Diagram: шари системи бронювання квитків", labelloc=t, fontsize=16, fontname="DejaVu Sans Bold", rankdir=TB, nodesep=0.6, ranksep=0.8, compound=true];
+  node [fontname="DejaVu Sans", fontsize=10.5, shape=component, style=filled, fillcolor=white];
+  edge [fontname="DejaVu Sans", fontsize=9.5, style=dashed, arrowhead=vee];
+  subgraph cluster_p { label="«layer» Presentation (UI / клієнт)"; fontname="DejaVu Sans Bold"; style=filled; fillcolor="#EAF2FF";
+    web [label="WebClient\n(SPA: каталог, вибір місць)"]; mob [label="MobileApp"]; api [label="REST API Controllers\n/events  /bookings  /payments"]; }
+  subgraph cluster_b { label="«layer» Business Logic (сервіси, правила)"; fontname="DejaVu Sans Bold"; style=filled; fillcolor="#FFFBEA";
+    evs [label="EventService"]; bks [label="BookingService\n(правила: ліміт 10 місць,\nрезерв 15 хв)"]; pay [label="PaymentService"]; ntf [label="NotificationService"]; }
+  subgraph cluster_d { label="«layer» Data Access (робота з даними)"; fontname="DejaVu Sans Bold"; style=filled; fillcolor="#EFFFEA";
+    er [label="EventRepository"]; br [label="BookingRepository"]; pr [label="PaymentGatewayAdapter"]; }
+  db [shape=cylinder, label="PostgreSQL", fillcolor="#F5F5F5"];
+  ext [label="Платіжний шлюз\n(LiqPay / Stripe)", fillcolor="#F5F5F5"];
+  web -> api [label="HTTP/JSON"]; mob -> api;
+  api -> evs [label=" «use»"]; api -> bks; api -> pay;
+  bks -> evs; bks -> ntf; pay -> bks [label=" підтвердити"];
+  evs -> er; bks -> br; pay -> pr;
+  er -> db [label=" SQL"]; br -> db; pr -> ext [label=" HTTPS"];
+}

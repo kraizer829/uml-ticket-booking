@@ -1,0 +1,21 @@
+digraph G {
+  graph [label="UML State Machine Diagram: життєвий цикл об'єкта «Бронювання»", labelloc=t, fontsize=16, fontname="DejaVu Sans Bold", rankdir=LR, nodesep=0.7, ranksep=1.1];
+  node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#FFFBEA"];
+  edge [fontname="DejaVu Sans", fontsize=9.5];
+  init [shape=circle, label="", width=0.3, style=filled, fillcolor=black];
+  fin [shape=doublecircle, label="", width=0.2, style=filled, fillcolor=black];
+  New [label=<<b>Створено</b><br/><font point-size="9">entry / зарезервувати місця<br/>на 15 хв</font>>];
+  Pend [label=<<b>Очікує оплати</b><br/><font point-size="9">do / таймер 15 хв</font>>];
+  Paid [label=<<b>Оплачено</b><br/><font point-size="9">entry / згенерувати квитки</font>>, fillcolor="#EFFFEA"];
+  Used [label=<<b>Використано</b><br/><font point-size="9">entry / позначити вхід</font>>, fillcolor="#EAF2FF"];
+  Canc [label=<<b>Скасовано</b><br/><font point-size="9">entry / звільнити місця</font>>, fillcolor="#FCEBEB"];
+  Ref [label=<<b>Повернено</b><br/><font point-size="9">entry / повернути кошти</font>>, fillcolor="#FCEBEB"];
+  init -> New [label="забронювати(місця)"];
+  New -> Pend [label="перейти до оплати"];
+  Pend -> Paid [label="оплата успішна"];
+  Pend -> Canc [label="таймаут 15 хв /\nоплата відхилена"];
+  New -> Canc [label="клієнт скасував"];
+  Paid -> Used [label="сканування QR\n[дата події]"];
+  Paid -> Ref [label="запит повернення\n[> 24 год до події]"];
+  Used -> fin; Canc -> fin; Ref -> fin;
+}

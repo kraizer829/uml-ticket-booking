@@ -1,0 +1,42 @@
+digraph G {
+  graph [label="UML Class Diagram: система бронювання квитків", labelloc=t, fontsize=16, fontname="DejaVu Sans Bold", rankdir=BT, nodesep=0.7, ranksep=1.0];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=10.5];
+  edge [fontname="DejaVu Sans", fontsize=9.5];
+  User [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFBEA"><tr><td><i>«abstract»</i><br/><b>Користувач</b></td></tr><hr/>
+   <tr><td align="left">- id: int<br align="left"/>- email: string<br align="left"/>- passwordHash: string<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ увійти(email, пароль): bool<br align="left"/></td></tr></table>>];
+  Customer [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EAF2FF"><tr><td><b>Клієнт</b></td></tr><hr/>
+   <tr><td align="left">- ПІБ: string<br align="left"/>- телефон: string<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ забронювати(подія, місця): Бронювання<br align="left"/>+ скасуватиБронювання(id): void<br align="left"/>+ історія(): List&lt;Бронювання&gt;<br align="left"/></td></tr></table>>];
+  Admin [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EAF2FF"><tr><td><b>Адміністратор</b></td></tr><hr/>
+   <tr><td align="left">- роль: string<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ створитиПодію(дані): Подія<br align="left"/>+ змінитиЦіну(подія, ціна): void<br align="left"/></td></tr></table>>];
+  Event [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EFFFEA"><tr><td><b>Подія</b></td></tr><hr/>
+   <tr><td align="left">- id: int<br align="left"/>- назва: string<br align="left"/>- датаЧас: DateTime<br align="left"/>- базоваЦіна: decimal<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ вільніМісця(): List&lt;Місце&gt;<br align="left"/></td></tr></table>>];
+  Venue [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EFFFEA"><tr><td><b>Зал</b></td></tr><hr/>
+   <tr><td align="left">- id: int<br align="left"/>- назва: string<br align="left"/>- адреса: string<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ місткість(): int<br align="left"/></td></tr></table>>];
+  Seat [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EFFFEA"><tr><td><b>Місце</b></td></tr><hr/>
+   <tr><td align="left">- ряд: int<br align="left"/>- номер: int<br align="left"/>- категорія: string<br align="left"/></td></tr></table>>];
+  Booking [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FCEBEB"><tr><td><b>Бронювання</b></td></tr><hr/>
+   <tr><td align="left">- id: int<br align="left"/>- створено: DateTime<br align="left"/>- статус: СтатусБронювання<br align="left"/>- сума: decimal<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ підтвердити(): void<br align="left"/>+ скасувати(): void<br align="left"/>+ порахуватиСуму(): decimal<br align="left"/></td></tr></table>>];
+  Ticket [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FCEBEB"><tr><td><b>Квиток</b></td></tr><hr/>
+   <tr><td align="left">- код: string (QR)<br align="left"/>- ціна: decimal<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ згенеруватиQR(): bytes<br align="left"/></td></tr></table>>];
+  Payment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3E8FF"><tr><td><b>Оплата</b></td></tr><hr/>
+   <tr><td align="left">- id: string<br align="left"/>- сума: decimal<br align="left"/>- спосіб: string<br align="left"/>- статус: string<br align="left"/></td></tr><hr/>
+   <tr><td align="left">+ провести(): bool<br align="left"/>+ повернути(): bool<br align="left"/></td></tr></table>>];
+
+  Customer -> User [arrowhead=onormal, label=" наслідування "];
+  Admin -> User [arrowhead=onormal];
+  Seat -> Venue [arrowhead=diamond, style=solid, label=" композиція ", taillabel="1..*", headlabel="1"];
+  Event -> Venue [arrowhead=odiamond, label=" агрегація ", taillabel="0..*", headlabel="1"];
+  Ticket -> Booking [arrowhead=diamond, label=" композиція ", taillabel="1..*", headlabel="1"];
+  Booking -> Customer [dir=none, label=" робить (асоціація) ", taillabel="0..*", headlabel="1"];
+  Booking -> Event [dir=none, label=" на подію ", taillabel="0..*", headlabel="1"];
+  Ticket -> Seat [arrowhead=vee, label=" на місце ", taillabel="0..1", headlabel="1"];
+  Payment -> Booking [dir=none, label=" оплачує ", taillabel="0..1", headlabel="1"];
+  Admin -> Event [arrowhead=vee, style=dashed, label=" керує "];
+}

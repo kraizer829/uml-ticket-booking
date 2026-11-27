@@ -1,0 +1,12 @@
+digraph G {
+  graph [label="Архітектурний підхід: клієнт-сервер + багатошарова архітектура", labelloc=t, fontsize=15, fontname="DejaVu Sans Bold", rankdir=LR, nodesep=0.6, ranksep=1.0];
+  node [fontname="DejaVu Sans", fontsize=11, shape=component, style=filled];
+  edge [fontname="DejaVu Sans", fontsize=10, arrowhead=vee];
+  c [label="Клієнт\n(веб/мобільний застосунок)", fillcolor="#EAF2FF"];
+  s [label="Сервер застосунку\n(REST API + бізнес-логіка)", fillcolor="#FFFBEA"];
+  d [label="База даних\n(PostgreSQL)", shape=cylinder, fillcolor="#EFFFEA"];
+  p [label="Платіжний шлюз\n(зовнішній сервіс)", fillcolor="#F5F5F5"];
+  c -> s [label="HTTPS / JSON\nзапити бронювання"];
+  s -> d [label="SQL\n(Data Access)"];
+  s -> p [label="HTTPS API\nоплата"];
+}
